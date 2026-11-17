@@ -1,0 +1,9 @@
+# data files are downloaded by the notebooks (Zenodo), never committed
+data/
+*.h5ad
+*.tsv.gz
+__pycache__/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+ai_log.md

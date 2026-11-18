@@ -1,12 +1,13 @@
 # AI log (variant B) — one page
 
 Copy this file to `ai_log.md`, fill it in, hand it in with the notebook and the chat export.
-Write it yourself. Short and concrete beats long.
+Write it yourself, in Russian or English. Short and concrete beats long.
 
 **Name:**
 **SEED:**
 **AI tools used (name and version/model):**
 **Chat export (file name or link):**
+**Modules handed in (two of B2, B4, B3):**
 
 ## 1. Session plan (written before you start, 3–6 lines)
 
@@ -18,6 +19,8 @@ What you will ask the AI to do for each part, and what you will do yourself.
 | B2 spatial | | |
 | B4 TCGA | | |
 | B3 own question | | |
+
+Fill in only the rows of the two modules you do.
 
 ## 2. Checks of AI answers (at least 3)
 

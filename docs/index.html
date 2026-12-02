@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Домашка: третичные лимфоидные структуры в single-cell и bulk RNA-seq</title>
+<style>
+  :root {
+    --surface: #ffffff; --page: #f9f9f9; --ink: #191919; --ink2: #666666; --line: #e2e2e2;
+    --accent: #257de0; --accent-soft: #e8f1fc; --tumor: #f47230; --warn: #fbb315;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line);
+           display: flex; gap: 16px; align-items: center; padding: 8px 20px; flex-wrap: wrap; }
+  header .title { font-weight: 600; flex: 1; min-width: 220px; }
+  header .meta { color: var(--ink2); font-size: 14px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 20px 96px; }
+  .slide { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; }
+  .slide[hidden] { display: none; }
+  h1 { font-size: 26px; margin: 0 0 12px; }
+  h2 { font-size: 22px; margin: 0 0 12px; }
+  h3 { font-size: 17px; margin: 20px 0 8px; }
+  p, li { max-width: 860px; }
+  a { color: var(--accent); }
+  code { background: #f1f1f1; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+  table { border-collapse: collapse; margin: 8px 0 16px; font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 5px 12px 5px 0; text-align: left; vertical-align: top; }
+  th { color: var(--ink2); font-weight: 600; }
+  td.num, th.num { text-align: right; padding-right: 16px; }
+  .figure { margin: 12px 0; }
+  .figure img { cursor: zoom-in; max-width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0; }
+  .controls .label { font-weight: 600; }
+  .controls input[type=range] { width: 220px; accent-color: var(--accent); }
+  .controls output { font-weight: 600; min-width: 3ch; }
+  .seg { display: inline-flex; border: 1px solid var(--accent); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); color: var(--accent); padding: 6px 14px; font: inherit; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--accent); }
+  .seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
+  .note { color: var(--ink2); font-size: 15px; }
+  .variant-note { background: var(--accent-soft); border-radius: 6px; padding: 4px 10px; font-size: 15px; }
+  .explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
+  .explain div { background: var(--page); border-radius: 8px; padding: 10px 14px; font-size: 15px; }
+  .explain b { display: block; margin-bottom: 2px; }
+  .question { border: 2px solid var(--accent); border-radius: 10px; padding: 14px 18px; margin-top: 20px; background: #fbfdff; }
+  .question .qtitle { font-weight: 600; margin-bottom: 8px; }
+  .question label.opt { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+  .question label.opt:hover { background: var(--accent-soft); }
+  .question input[type=radio] { margin-top: 5px; accent-color: var(--accent); }
+  textarea, input[type=text] { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid #bdbdbd; border-radius: 6px; }
+  textarea { min-height: 140px; resize: vertical; }
+  .saved { color: var(--ink2); font-size: 13px; }
+  nav.pager { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--line);
+              display: flex; justify-content: center; gap: 12px; align-items: center; padding: 10px; z-index: 5; }
+  nav.pager button, .btn { font: inherit; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--accent);
+                           background: var(--surface); color: var(--accent); cursor: pointer; }
+  nav.pager button.primary, .btn.primary { background: var(--accent); color: #fff; }
+  nav.pager button:disabled { opacity: .35; cursor: default; }
+  .dots { display: flex; gap: 5px; flex-wrap: wrap; max-width: 420px; }
+  nav.pager .dots button { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--ink2); background: var(--surface); padding: 0; cursor: pointer; }
+  nav.pager .dots button.current { background: var(--ink); border-color: var(--ink); }
+  nav.pager .dots button.done { background: var(--accent); border-color: var(--accent); }
+  .warnbox { border-left: 4px solid var(--warn); background: #fff8e6; padding: 8px 14px; border-radius: 4px; }
+  ul.missing { color: #b3261e; }
+  @media (max-width: 640px) { .slide { padding: 16px; } h1 { font-size: 22px; } .dots { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">Домашка: третичные лимфоидные структуры (TLS) в single-cell и bulk RNA-seq</div>
+  <div class="meta">Слайд <span id="pos">1</span> из <span id="total"></span> · отвечено <span id="answered">0</span> из 11</div>
+</header>
+
+<main>
+
+<!-- ============================================================ 1 -->
+<section class="slide" data-title="Введение">
+  <h1>О чём домашка</h1>
+  <p>Вы пройдёте весь анализ single-cell RNA-seq — контроль качества, нормализацию, PCA, коррекцию
+  батч-эффекта, кластеризацию, аннотацию, дифференциальную экспрессию — <b>без кода</b>: все графики уже посчитаны,
+  а ползунками и переключателями можно посмотреть, как меняется результат при другом параметре.
+  На каждом слайде с вопросом есть поле для ответа. В конце (последний слайд) скачайте файл с ответами и отправьте его.</p>
+
+  <div class="explain">
+    <div><b>Срок</b>6 декабря, 23:59 по Москве</div>
+    <div><b>Куда сдавать</b>файл с ответами (.txt) — в Telegram <a href="https://t.me/nadjalukashevich">@nadjalukashevich</a></div>
+    <div><b>Вопросов</b>11: 8 с выбором одного варианта и 3 открытых. Пишите по-русски или по-английски</div>
+    <div><b>Ответы сохраняются</b>в этом браузере автоматически: можно закрыть вкладку и вернуться</div>
+  </div>
+
+  <h3>Что такое TLS</h3>
+  <p>Третичные лимфоидные структуры — «лимфоузлы», которые возникают не там, где положено: в очагах хронического
+  воспаления и в опухолях. Самые зрелые TLS содержат герминативный центр, где созревают B-клетки. Наличие TLS в опухоли
+  связано с лучшим ответом на иммунотерапию
+  (<a href="https://doi.org/10.1038/s41568-019-0144-6">Sautès-Fridman et al. 2019</a>).
+  TLS построены из нескольких типов клеток:</p>
+  <table>
+    <tr><th>Тип клеток</th><th>Роль в TLS</th></tr>
+    <tr><td>B-клетки, B-клетки герминативного центра (GC B)</td><td>B-клеточный фолликул; герминативный центр — признак зрелой TLS</td></tr>
+    <tr><td>Фолликулярные дендритные клетки (FDC)</td><td>сеть внутри фолликула, держат антиген для B-клеток</td></tr>
+    <tr><td>T-фолликулярные хелперы (Tfh)</td><td>помогают B-клеткам в фолликуле</td></tr>
+    <tr><td>Зрелые дендритные клетки</td><td>представляют антиген в T-клеточной зоне</td></tr>
+    <tr><td>Плазматические клетки</td><td>вырабатывают антитела, уходят из фолликула</td></tr>
+    <tr><td>Высокие эндотелиальные венулы (HEV)</td><td>сосуды, через которые в TLS входят лимфоциты</td></tr>
+  </table>
+  <p class="note">TLS — структура в пространстве. После диссоциации ткани на отдельные клетки видны только её типы клеток и гены, но не сама структура.</p>
+
+  <h3>Данные</h3>
+  <table>
+    <tr><th>Датасет</th><th>Что это</th></tr>
+    <tr><td><b>Single-cell, мочевой пузырь</b><br>GEO <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE310802">GSE310802</a>,
+      <a href="https://doi.org/10.1158/2326-6066.CIR-26-0104">Péricart et al. 2026</a></td>
+      <td>5 немышечно-инвазивных опухолей мочевого пузыря (T1, T2 — стадия pT1; T3 — pTa; T4, T5 — pTis) и 3 образца
+      цистита (C1–C3). Клетки выделены из FFPE-блоков и прочитаны методом 10x Flex (зондовая панель на 18 099 генов, рибосомных
+      генов в ней нет). По 3 750 клеток на образец, всего 30 000.</td></tr>
+    <tr><td><b>Bulk RNA-seq, рак поджелудочной железы</b><br>GEO <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE275766">GSE275766</a>,
+      <a href="https://doi.org/10.1038/s41590-025-02259-8">Sawada et al. 2025</a></td>
+      <td>12 опухолей (FFPE): 6 TLS-rich и 6 TLS-poor по гистологии (H&amp;E). Только 26–34 % прочтений удалось
+      сопоставить с транскриптами — РНК из FFPE деградирована.</td></tr>
+  </table>
+  <div class="warnbox">В single-cell данных <b>нет метки TLS</b>: есть только диагноз образца (опухоль или цистит). Цистит — это воспаление,
+  а не здоровая ткань, и в нём бывают свои TLS. 5 опухолей против 3 циститов — единица повторности здесь образец, а не клетка.</div>
+
+  <h3>Как читать слайды</h3>
+  <p>На каждом слайде: график (нажмите на него, чтобы открыть в полном размере), блок «Что на графике / Как посчитано / На что смотреть» и вопрос. Листайте кнопками
+  внизу или стрелками ← → на клавиатуре. Для повторения теории: книга
+  <a href="https://www.sc-best-practices.org">Single-cell best practices</a> и обзор
+  <a href="https://doi.org/10.1038/s41576-023-00586-w">Heumos et al. 2023</a>.</p>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="slide" data-title="QC">
+  <h2>1. Контроль качества и фильтр плохих клеток</h2>
+  <div class="figure"><img src="img/qc_violin.png" alt="Распределения трёх QC-метрик по образцам"></div>
+  <table>
+    <tr><th>Медиана на клетку</th><th class="num">C1</th><th class="num">C2</th><th class="num">C3</th><th class="num">T1</th><th class="num">T2</th><th class="num">T3</th><th class="num">T4</th><th class="num">T5</th></tr>
+    <tr><td>counts</td><td class="num">1 272</td><td class="num">2 532</td><td class="num">1 277</td><td class="num">1 769</td><td class="num"><b>7 707</b></td><td class="num">2 394</td><td class="num">1 940</td><td class="num">1 972</td></tr>
+    <tr><td>генов</td><td class="num">896</td><td class="num">1 605</td><td class="num">941</td><td class="num">1 156</td><td class="num"><b>3 840</b></td><td class="num">1 681</td><td class="num">1 381</td><td class="num">1 364</td></tr>
+    <tr><td>% митохондриальных</td><td class="num"><b>3,9</b></td><td class="num">1,4</td><td class="num">1,0</td><td class="num">1,3</td><td class="num">2,4</td><td class="num">1,4</td><td class="num">1,3</td><td class="num">1,1</td></tr>
+  </table>
+  <p>Клетка считается плохой, если хотя бы одна из четырёх метрик (log counts, log генов, % митохондриальных,
+  % counts в 20 самых экспрессированных генах) дальше чем на <code>nmads</code> медианных абсолютных отклонений (MAD) от медианы.
+  Медиану и MAD можно считать <b>внутри каждого образца</b> или <b>сразу на всех клетках</b>. Подвигайте ползунок.</p>
+  <div class="viewer" data-kind="range" data-label="nmads"
+       data-srcs="img/qc_nmads_3.png|img/qc_nmads_5.png|img/qc_nmads_8.png" data-labels="3|5|8" data-start="1"
+       data-notes="Пороги внутри образца: остаётся 22 392 клетки из 30 000 · общие пороги: 21 200|Пороги внутри образца: остаётся 26 105 клеток · общие пороги: 25 446|Пороги внутри образца: остаётся 27 623 клетки · общие пороги: 27 417">
+  </div>
+  <div class="explain">
+    <div><b>Что на графике</b>Слева — log(1 + counts на клетку) по образцам; чёрные черты — пороги по одной этой метрике внутри образца, красный пунктир — общие пороги. Справа — % удалённых клеток по всем четырём метрикам.</div>
+    <div><b>Как посчитано</b><code>sc.pp.calculate_qc_metrics</code> на сырых counts; фильтр MAD. Дальше в анализе: nmads = 5, пороги внутри образца, затем удаление дублетов (Scrublet нашёл всего 2).</div>
+    <div><b>На что смотреть</b>Образцы, у которых всё распределение сдвинуто (глубина секвенирования), и хвосты внутри образца (повреждённые клетки: мало генов, много митохондриальных).</div>
+  </div>
+  <div class="question" data-q="1" data-type="mc">
+    <div class="qtitle">В1. Поставьте nmads = 3. Что происходит, если считать пороги сразу на всех клетках, а не внутри каждого образца?</div>
+    <label class="opt"><input type="radio" name="q1" value="А"><span>Образцы с технически другим распределением метрик теряют намного больше клеток: T2 (глубина) около 45 % вместо 21 %, C1 (доля митохондриальных counts) около 60 % вместо 19 %. Хорошие клетки уходят из-за свойств образца.</span></label>
+    <label class="opt"><input type="radio" name="q1" value="Б"><span>Почти ничего не меняется: MAD устойчив к выбросам, поэтому пороги, посчитанные на всех 30 000 клетках, почти совпадают с порогами внутри образцов, и каждый образец теряет примерно ту же долю клеток, около 20 %.</span></label>
+    <label class="opt"><input type="radio" name="q1" value="В"><span>Удаляется меньше клеток во всех образцах: на всех клетках сразу разброс больше, чем внутри одного образца, MAD растёт, интервал допустимых значений шире, поэтому общие пороги — более мягкий и надёжный фильтр.</span></label>
+    <label class="opt"><input type="radio" name="q1" value="Г"><span>Меняется только T2: он единственный сильно отличается по глубине, поэтому только его клетки выходят за общий верхний порог, а остальные семь образцов теряют столько же клеток, сколько при порогах внутри образца.</span></label>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="slide" data-title="Нормализация">
+  <h2>2. Нормализация</h2>
+  <p>В разных клетках прочитано разное число молекул (от сотен до десятков тысяч). Сравним PCA на данных
+  <b>без нормализации</b> (только log1p от сырых counts) и после стандартной нормализации <code>normalize_total</code> (сумма каждой клетки
+  приводится к 10 000) + <code>log1p</code>.</p>
+  <div class="viewer" data-kind="buttons" data-label="Данные"
+       data-srcs="img/norm_raw.png|img/norm_normalized.png" data-labels="без нормализации|normalize_total + log1p" data-start="0"
+       data-notes="Spearman ρ между PC1 и глубиной: 0,82|Spearman ρ между PC1 и глубиной: 0,39">
+  </div>
+  <div class="explain">
+    <div><b>Что на графике</b>Слева — клетки на первых двух главных компонентах, цвет — log(1 + counts на клетку). Справа — значение PC1 против глубины клетки.</div>
+    <div><b>Как посчитано</b>PCA на 2 000 высоковариабельных генах; 26 103 клетки после QC.</div>
+    <div><b>На что смотреть</b>Насколько первая (самая большая) ось вариации совпадает с техническим параметром — числом прочитанных молекул.</div>
+  </div>
+  <div class="question" data-q="2" data-type="mc">
+    <div class="qtitle">В2. Почему без нормализации PC1 почти совпадает с числом counts на клетку (ρ = 0,82), и что меняет нормализация?</div>
+    <label class="opt"><input type="radio" name="q2" value="А"><span>PC1 отражает тип клеток: в некоторых типах, например в плазматических, РНК больше, и они же оказываются «глубже». Совпадение с глубиной случайное, нормализация его не убирает, а только меняет масштаб осей.</span></label>
+    <label class="opt"><input type="radio" name="q2" value="Б"><span><code>log1p</code> сам по себе уже выравнивает клетки по глубине, поэтому совпадение PC1 с глубиной ожидаемо и безвредно; <code>normalize_total</code> нужен лишь для того, чтобы числа в матрице были удобного размера.</span></label>
+    <label class="opt"><input type="radio" name="q2" value="В"><span>Это след дублетов: у двух слипшихся клеток вдвое больше counts, и именно они задают PC1. <code>normalize_total</code> делит такие клетки на два, поэтому после нормализации связь PC1 с глубиной заметно слабеет.</span></label>
+    <label class="opt"><input type="radio" name="q2" value="Г"><span>В клетках с большей глубиной все гены выглядят выше одновременно; это крупнейший и чисто технический источник вариации, и PCA находит его первым. <code>normalize_total</code> выравнивает суммы клеток, <code>log1p</code> сжимает большие значения.</span></label>
+  </div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="slide" data-title="Число PC">
+  <h2>3. Сколько главных компонент оставить</h2>
+  <div class="figure"><img src="img/pca_elbow.png" alt="Доля дисперсии по главным компонентам" style="max-width:520px"></div>
+  <p>Ниже — UMAP и кластеры Leiden (resolution 0.8), построенные на разном числе PC. Дальше в анализе используется 20 PC.</p>
+  <div class="viewer" data-kind="range" data-label="Число PC"
+       data-srcs="img/umap_npcs_5.png|img/umap_npcs_10.png|img/umap_npcs_20.png|img/umap_npcs_30.png" data-labels="5|10|20|30" data-start="2"
+       data-notes="21 кластер|19 кластеров|19 кластеров|20 кластеров">
+  </div>
+  <div class="explain">
+    <div><b>Что на графике</b>Сверху — доля дисперсии, которую объясняет каждая из первых 30 PC. Снизу — UMAP после Harmony на первых N PC.</div>
+    <div><b>Как посчитано</b>PCA на 2 000 высоковариабельных генах нормализованных данных; граф соседей и UMAP — на первых N компонентах.</div>
+    <div><b>На что смотреть</b>«Локоть» — номер PC, после которого кривая становится почти плоской. На UMAP — маленькие отдельные острова (редкие типы клеток): есть ли они при 5 PC?</div>
+  </div>
+  <div class="question" data-q="3" data-type="mc">
+    <div class="qtitle">В3. Где на графике «локоть», и что будет, если оставить слишком мало PC?</div>
+    <label class="opt"><input type="radio" name="q3" value="А"><span>Около PC3: после третьей компоненты доля дисперсии падает ниже 4 %. Если оставить мало компонент, ничего не изменится — вся важная биология лежит в первых PC, а в остальных только шум.</span></label>
+    <label class="opt"><input type="radio" name="q3" value="Б"><span>Около PC7–10. Если оставить слишком мало PC, редкие типы клеток, которые отличаются по «младшим» компонентам, сливаются с соседями: при 5 PC маленькие острова на UMAP пропадают.</span></label>
+    <label class="opt"><input type="radio" name="q3" value="В"><span>Около PC25: только там кривая окончательно перестаёт падать. Если оставить меньше компонент, граф соседей станет слишком разреженным, и UMAP развалится на отдельные точки.</span></label>
+    <label class="opt"><input type="radio" name="q3" value="Г"><span>«Локтя» нет: кривая падает плавно до самого конца. Значит, отбрасывать компоненты нельзя и нужно всегда брать все 30 PC, иначе теряется часть дисперсии и кластеры становятся неточными.</span></label>
+  </div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="slide" data-title="Harmony">
+  <h2>4. Батч-эффект и Harmony</h2>
+  <p>Образцы различаются и технически (глубина, возраст FFPE-блока), и биологически (опухоль или цистит, разные пациенты).
+  Harmony сдвигает клетки в пространстве PCA так, чтобы клетки разных образцов перемешались.</p>
+  <div class="viewer" data-kind="buttons" data-label="Harmony"
+       data-srcs="img/harmony_off.png|img/harmony_on.png" data-labels="выключен|включён" data-start="0"
+       data-notes="Доля 15 ближайших соседей клетки из её же образца: 0,632|Доля 15 ближайших соседей клетки из её же образца: 0,354">
+  </div>
+  <table>
+    <tr><th>Доля 15 ближайших соседей клетки из её же образца</th><th class="num">значение</th></tr>
+    <tr><td>без Harmony</td><td class="num">0,632</td></tr>
+    <tr><td>с Harmony</td><td class="num">0,354</td></tr>
+    <tr><td>если бы образцы были идеально перемешаны (сумма квадратов долей образцов)</td><td class="num">0,126</td></tr>
+  </table>
+  <div class="explain">
+    <div><b>Что на графике</b>UMAP клеток, слева цвет — образец, справа — опухоль или цистит.</div>
+    <div><b>Как посчитано</b>Граф соседей на 20 PC: исходных или исправленных Harmony (<a href="https://doi.org/10.1038/s41592-019-0619-0">Korsunsky et al. 2019</a>).</div>
+    <div><b>На что смотреть</b>Острова, состоящие из одного образца, против островов, общих для всех образцов. Где остались «одноцветные» острова после Harmony?</div>
+  </div>
+  <div class="question" data-q="4" data-type="mc">
+    <div class="qtitle">В4. Какой вывод из таблицы и графиков верный?</div>
+    <label class="opt"><input type="radio" name="q4" value="А"><span>Смешивание полное: 0,354 означает, что около трети соседей клетки — из её же образца, а при 8 образцах разного размера так и должно быть. Разница с 0,126 — это шум самой метрики, её можно не учитывать.</span></label>
+    <label class="opt"><input type="radio" name="q4" value="Б"><span>Harmony ухудшил данные: показатель упал с 0,632 до 0,354, то есть клетки стали реже соседствовать с похожими клетками своего образца, и биологическая структура разрушилась; анализировать лучше без него.</span></label>
+    <label class="opt"><input type="radio" name="q4" value="В"><span>Harmony убрал бо́льшую часть различий между образцами, но не все. Остаток — и техника, и биология: опухолевый эпителий есть только в опухолях и у каждого пациента свой, смешивать его не нужно.</span></label>
+    <label class="opt"><input type="radio" name="q4" value="Г"><span>Это доля клеток, которые Harmony удалил как батч-эффект: без коррекции «лишними» были 63 % клеток, после неё — 35 %. Оставшиеся клетки и идут дальше в кластеризацию и аннотацию.</span></label>
+  </div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="slide" data-title="Кластеры">
+  <h2>5. Кластеризация Leiden</h2>
+  <p>Параметр <code>resolution</code> управляет тем, насколько мелко Leiden режет граф клеток на кластеры.</p>
+  <div class="viewer" data-kind="range" data-label="resolution"
+       data-srcs="img/leiden_0.3.png|img/leiden_0.8.png|img/leiden_1.5.png" data-labels="0.3|0.8|1.5" data-start="1"
+       data-notes="11 кластеров|19 кластеров (с ним работаем дальше)|29 кластеров">
+  </div>
+  <div class="explain">
+    <div><b>Что на графике</b>Слева — UMAP с номерами кластеров. Справа — для каждого кластера доля его клеток из каждого образца (строка в сумме = 1).</div>
+    <div><b>Как посчитано</b><code>sc.tl.leiden</code> на графе соседей после Harmony (<a href="https://doi.org/10.1038/s41598-019-41695-z">Traag et al. 2019</a>).</div>
+    <div><b>На что смотреть</b>Какие кластеры делятся при росте resolution. Тёмные клетки справа — кластеры, где почти все клетки из одного-двух образцов.</div>
+  </div>
+  <div class="question" data-q="5" data-type="mc">
+    <div class="qtitle">В5. При resolution 0.8 кластер 15 почти целиком состоит из клеток образцов T2 и T3. Как это лучше всего объяснить? (Подсказка: посмотрите на следующем слайде, какие гены экспрессирует кластер 15.)</div>
+    <label class="opt"><input type="radio" name="q5" value="А"><span>Это эпителиальные, скорее всего опухолевые, клетки. Опухоль у каждого пациента своя, поэтому кластеры злокачественных клеток часто состоят из одного-двух пациентов — это биология, а не только батч.</span></label>
+    <label class="opt"><input type="radio" name="q5" value="Б"><span>Это ошибка Leiden: алгоритм случайно объединил клетки двух образцов. Такой кластер лучше удалить из анализа, ведь настоящий тип клеток должен встречаться во всех образцах примерно поровну.</span></label>
+    <label class="opt"><input type="radio" name="q5" value="В"><span>Harmony не справился с этими клетками: если поднять resolution до 1.5, кластер распадётся на части, в каждой будут клетки всех образцов, а значит, это чисто технический батч-эффект.</span></label>
+    <label class="opt"><input type="radio" name="q5" value="Г"><span>Это дублеты: в образцах T2 и T3 клетки слиплись друг с другом, поэтому получился отдельный кластер с необычной экспрессией. Такие клетки должен был убрать Scrublet ещё на этапе контроля качества.</span></label>
+  </div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="slide" data-title="Аннотация">
+  <h2>6. Аннотация кластеров</h2>
+  <p>Кластер называют по нескольким согласованным маркерам, а не по одному гену. Ниже — три набора маркеров
+  по 19 кластерам (resolution 0.8) и таблица генов, которые сильнее всего отличают каждый кластер от остальных.</p>
+  <div class="viewer" data-kind="buttons" data-label="Маркеры"
+       data-srcs="img/dotplot_lineage.png|img/dotplot_other.png|img/dotplot_tls.png"
+       data-labels="иммунные линии|неиммунные и миелоидные|типы клеток TLS" data-start="0"
+       data-notes="Источник маркеров: глава «Annotation» книги sc-best-practices (пример костного мозга)|Источник: PanglaoDB (panglaodb.se); уроплакины UPK1B, UPK3A — Human Protein Atlas. TPSAB1 нет в зондовой панели|Источник: Chen et al. 2024 (doi 10.3389/fimmu.2024.1369626); HEV — doi 10.1038/s41392-024-01947-5">
+  </div>
+  <div class="explain">
+    <div><b>Что на графике</b>Размер точки — доля клеток кластера, в которых ген найден; цвет — средняя экспрессия, масштабированная для каждого гена от 0 до 1.</div>
+    <div><b>Как посчитано</b><code>sc.pl.dotplot</code> на нормализованных данных; таблица — тест Уилкоксона «кластер против всех остальных клеток».</div>
+    <div><b>На что смотреть</b>Для неиммунных кластеров маркеров в таблицах может не хватить: ищите гены из правой таблицы в <a href="https://panglaodb.se">PanglaoDB</a> или <a href="https://www.proteinatlas.org">Human Protein Atlas</a> (раздел Single cell type).</div>
+  </div>
+  <h3>Топ-5 генов каждого кластера</h3>
+  <table>
+    <tr><th>Кластер</th><th>Гены</th><th>Кластер</th><th>Гены</th></tr>
+    <tr><td>0</td><td>IL7R, TRAC, EVL, TRBC2, ETS1</td><td>10</td><td>LYZ, SPI1, CD74, CST3, IFI30</td></tr>
+    <tr><td>1</td><td>IL7R, TRAC, TRBC2, DCN, COL1A2</td><td>11</td><td>IRF7, IRF8, MPEG1, CLEC4C, PTPRS</td></tr>
+    <tr><td>2</td><td>MS4A1, CD74, CD79A, CD37, IRF8</td><td>12</td><td>MYL9, TAGLN, CSRP1, MYH11, CD74</td></tr>
+    <tr><td>3</td><td>MZB1, JCHAIN, TXNDC5, TENT5C, POU2AF1</td><td>13</td><td>MS4A6A, STAB1, CD163, C1QA, CTSB</td></tr>
+    <tr><td>4</td><td>MS4A1, CD37, CD79A, TRBC2, CD74</td><td>14</td><td>CSF3R, S100A8, S100A9, SRGN, SPI1</td></tr>
+    <tr><td>5</td><td>COL1A2, DCN, COL1A1, COL6A2, LUM</td><td>15</td><td>TACSTD2, FXYD3, SPINK1, KRT8, ADIRF</td></tr>
+    <tr><td>6</td><td>TPM1, MYH11, CSRP1, MYL9, DES</td><td>16</td><td>TRIM29, ITGB4, KRT19, TACSTD2, KRT17</td></tr>
+    <tr><td>7</td><td>NOTCH3, MCAM, COL18A1, MYL9, TNS1</td><td>17</td><td>KRT7, DHRS2, FXYD3, ELF3, ADIRF</td></tr>
+    <tr><td>8</td><td>PECAM1, EPAS1, EGFL7, AQP1, NPDC1</td><td>18</td><td>KIT, CPA3, HDC, MS4A2, IL1RL1</td></tr>
+    <tr><td>9</td><td>CCL5, AKNA, KLRK1, CD96, EVL</td><td></td><td></td></tr>
+  </table>
+  <div class="question" data-q="6" data-type="open">
+    <div class="qtitle">В6 (открытый). Назовите тип клеток кластеров <b>3</b>, <b>8</b> и <b>18</b>. Для каждого укажите 2–3 гена-маркера с графиков или из таблицы
+    и источник, который связывает эти гены с типом клеток (таблица маркеров выше, PanglaoDB, Human Protein Atlas или статья).</div>
+    <textarea data-q="6" placeholder="Кластер 3 — … (гены …; источник …)"></textarea>
+  </div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="slide" data-title="Клетки TLS">
+  <h2>7. Где клетки TLS</h2>
+  <div class="figure"><img src="img/umap_tls_genes.png" alt="UMAP, раскрашенный по маркерам клеточных типов TLS"></div>
+  <div class="explain">
+    <div><b>Что на графике</b>Тот же UMAP, цвет — экспрессия одного гена: MS4A1 (B-клетки), BCL6 (GC B), CR2 и FCER2 (FDC), CXCL13 (Tfh), CCL21 и CCL19 (HEV), LAMP3 (зрелые DC), JCHAIN (плазматические).</div>
+    <div><b>Как посчитано</b>Нормализованная экспрессия; верх шкалы — 99-й перцентиль. Сравните с вкладкой «типы клеток TLS» на предыдущем слайде.</div>
+    <div><b>На что смотреть</b>Образует ли каждый тип клеток свой остров, или его маркеры разбросаны по клеткам других кластеров. Обратите внимание: CR2 (CD21) и FCER2 (CD23) экспрессируют и обычные B-клетки.</div>
+  </div>
+  <div class="question" data-q="7" data-type="mc">
+    <div class="qtitle">В7. Какой тип клеток TLS в этих данных <b>не</b> образует отдельного кластера, хотя в ткани он есть, и почему?</div>
+    <label class="opt"><input type="radio" name="q7" value="А"><span>B-клетки: MS4A1 почти нигде не виден, потому что зондовая панель 10x Flex плохо ловит РНК мембранных белков B-клеток в FFPE-материале, и B-клетки теряются как отдельная группа.</span></label>
+    <label class="opt"><input type="radio" name="q7" value="Б"><span>Плазматические клетки: JCHAIN не набирается ни в одном кластере, потому что плазматические клетки крупные и хрупкие, почти не переживают диссоциацию FFPE-ткани, а уцелевшие рассеяны по другим кластерам.</span></label>
+    <label class="opt"><input type="radio" name="q7" value="В"><span>T-клетки: в FFPE-образцах T-клетки разрушаются первыми, поэтому IL7R, CD8A и TRBC2 видны только отдельными точками, разбросанными по чужим кластерам, а своего кластера у них нет.</span></label>
+    <label class="opt"><input type="radio" name="q7" value="Г"><span>Фолликулярные дендритные клетки: CR2 и FCER2 видны лишь в B-клеточных кластерах (B-клетки тоже их несут). FDC — редкие стромальные клетки, вплетённые в фолликул, и плохо переживают диссоциацию.</span></label>
+  </div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="slide" data-title="Скоры TLS">
+  <h2>8. Опухоль против цистита: скоры типов клеток TLS</h2>
+  <div class="figure"><img src="img/tls_scores.png" alt="Средние скоры TLS-типов клеток по образцам"></div>
+  <div class="explain">
+    <div><b>Что на графике</b>Одна точка — один образец: средний по всем его клеткам скор набора маркеров. Чёрная черта — среднее группы. 3 цистита против 5 опухолей.</div>
+    <div><b>Как посчитано</b><code>sc.tl.score_genes</code>: средняя экспрессия генов набора минус средняя экспрессия случайных контрольных генов с похожим уровнем; потом среднее по клеткам образца.</div>
+    <div><b>На что смотреть</b>Разделяются ли группы вообще, и насколько отдельные образцы далеки от своей группы.</div>
+  </div>
+  <div class="question" data-q="8" data-type="mc">
+    <div class="qtitle">В8. Скор GC B-клеток: среднее у цистита около 0,18, у опухолей около −0,19. Можно ли утверждать, что B-клеток герминативного центра в опухолях меньше?</div>
+    <label class="opt"><input type="radio" name="q8" value="А"><span>Да: разница средних почти 0,4 — больше половины всего диапазона скоров. При таком крупном эффекте небольшое число образцов уже не играет роли, и вывод можно считать надёжным.</span></label>
+    <label class="opt"><input type="radio" name="q8" value="Б"><span>Уверенно — нет: 3 образца против 5, разброс внутри групп больше разницы, а среднее цистита держится на одном C1. Кроме того, у цистита свои TLS, это не «здоровый» контроль.</span></label>
+    <label class="opt"><input type="radio" name="q8" value="В"><span>Да: в анализе 26 000 клеток, и среднее каждого образца посчитано очень точно, поэтому статистической мощности хватает на такой вывод даже при 3 циститах против 5 опухолей.</span></label>
+    <label class="opt"><input type="radio" name="q8" value="Г"><span>Нет: скоры у опухолей отрицательные, а отрицательный скор означает, что генов набора в клетках нет совсем. Значит, GC B-клеток в опухолях нет вообще, а не просто меньше.</span></label>
+  </div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="slide" data-title="DE">
+  <h2>9. Опухоль против цистита: дифференциальная экспрессия</h2>
+  <p>Два способа найти гены, которые различаются между опухолями и циститом, без готовых наборов генов.</p>
+  <div class="viewer" data-kind="buttons" data-label="Тест"
+       data-srcs="img/volcano_pseudobulk.png|img/volcano_naive.png"
+       data-labels="pseudobulk + DESeq2|Уилкоксон по клеткам" data-start="0"
+       data-notes="Наблюдений: 8 образцов (counts всех клеток образца сложены). Значимых генов: 99|Наблюдений: 26 103 клетки, каждая — как независимый образец. Значимых генов: 11 920">
+  </div>
+  <div class="explain">
+    <div><b>Что на графике</b>Volcano plot: по оси x — log2 fold change (больше нуля — выше в опухолях), по оси y — −log10 скорректированного p-значения; красные — padj &lt; 0,05.</div>
+    <div><b>Как посчитано</b>Pseudobulk: сырые counts всех клеток образца складываются, потом DESeq2 (<a href="https://doi.org/10.1186/s13059-014-0550-8">Love et al. 2014</a>). Наивный тест: Уилкоксон по клеткам.</div>
+    <div><b>На что смотреть</b>Число значимых генов в заголовке. Почему его так много у одного из тестов — см. <a href="https://doi.org/10.1038/s41467-021-25960-2">Squair et al. 2021</a>.</div>
+  </div>
+  <div class="question" data-q="9" data-type="mc">
+    <div class="qtitle">В9. Почему тест по клеткам находит 11 920 генов, а pseudobulk — 99, и какой результат честнее?</div>
+    <label class="opt"><input type="radio" name="q9" value="А"><span>Тест по клеткам точнее: у него 26 103 наблюдения против 8, а чем больше наблюдений, тем выше мощность. Pseudobulk теряет информацию при сложении клеток и поэтому пропускает настоящие различия.</span></label>
+    <label class="opt"><input type="radio" name="q9" value="Б"><span>DESeq2 сделан для bulk RNA-seq и не подходит для single-cell: сложение клеток искажает распределение counts, поэтому DESeq2 находит слишком мало генов, и честнее результат теста по клеткам.</span></label>
+    <label class="opt"><input type="radio" name="q9" value="В"><span>Тест Уилкоксона считает каждую клетку независимым наблюдением, хотя клетки одного образца похожи. Единица повторности — образец (их 8), поэтому p-значения по клеткам занижены; честнее pseudobulk.</span></label>
+    <label class="opt"><input type="radio" name="q9" value="Г"><span>Тест по клеткам не поправляет p-значения на множественное сравнение, а DESeq2 поправляет (Бенджамини–Хохберг). Если поправить p-значения теста по клеткам, значимых генов останется около 99.</span></label>
+  </div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section class="slide" data-title="Bulk">
+  <h2>10. Bulk RNA-seq: TLS-rich против TLS-poor (рак поджелудочной железы)</h2>
+  <p>12 опухолей, у каждой есть метка TLS по гистологии всей опухоли. Здесь, в отличие от single-cell, метка TLS — это то, что мы сравниваем.</p>
+  <div class="viewer" data-kind="buttons" data-label="График"
+       data-srcs="img/bulk_qc.png|img/volcano_bulk.png|img/bulk_dotplot.png"
+       data-labels="образцы|volcano|топ-гены в кластерах single-cell" data-start="0"
+       data-notes="Слева — размер библиотеки, справа — PCA образцов по 2 000 самым вариабельным генам (log2 CPM); красные — TLS-rich|DESeq2: 741 ген выше и 563 ниже в TLS-rich (padj &lt; 0,05)|15 генов, сильнее всего повышенных в TLS-rich опухолях, в кластерах single-cell мочевого пузыря (номера кластеров — как на слайде аннотации)">
+  </div>
+  <table>
+    <tr><th>Образец</th><th>Метка TLS</th><th class="num">% прочтений, сопоставленных с транскриптами</th></tr>
+    <tr><td>PK18-11</td><td>rich</td><td class="num">28,8</td></tr>
+    <tr><td>PK18-25</td><td>rich</td><td class="num">32,4</td></tr>
+    <tr><td>PK18-61</td><td>rich</td><td class="num">31,0</td></tr>
+    <tr><td>PK18-78</td><td>rich</td><td class="num">29,7</td></tr>
+    <tr><td>PK19-11</td><td>rich</td><td class="num">32,6</td></tr>
+    <tr><td>PK19-12</td><td>rich</td><td class="num">33,8</td></tr>
+    <tr><td>PK10-49</td><td>poor</td><td class="num">26,5</td></tr>
+    <tr><td>PK10-51</td><td>poor</td><td class="num">29,0</td></tr>
+    <tr><td>PK17-16</td><td>poor</td><td class="num">30,4</td></tr>
+    <tr><td>PK17-21</td><td>poor</td><td class="num">33,9</td></tr>
+    <tr><td>PK17-52</td><td>poor</td><td class="num">31,0</td></tr>
+    <tr><td>PK17-62</td><td>poor</td><td class="num">30,9</td></tr>
+  </table>
+  <p class="note">Топ-15 генов, повышенных в TLS-rich: MS4A1, CR2, BCL2, PRKCB, CCL19, AFF3, LINC00861, PAX5, CD79A, ABCA6, SLC9A9, GIMAP8, FLT3, TRAF3IP3, FAM30A.</p>
+  <div class="question" data-q="10" data-type="open">
+    <div class="qtitle">В10 (открытый). Назовите два гена из топа TLS-rich и кластеры single-cell, в которых они экспрессируются (вкладка «топ-гены в кластерах single-cell»; какой это тип клеток — по слайду аннотации).
+    Назовите одно ограничение этого bulk-сравнения, которое следует из устройства датасета (смотрите на описание данных на первом слайде и на таблицу образцов), и объясните, как оно может исказить список генов.</div>
+    <textarea data-q="10" placeholder="Гены … экспрессируются в кластерах … (это …). Ограничение: …"></textarea>
+  </div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section class="slide" data-title="Сравнение">
+  <h2>11. Сравнение двух списков генов и вывод</h2>
+  <p>Два списка: bulk «TLS-rich против TLS-poor» (поджелудочная железа) и single-cell pseudobulk «опухоль против цистита» (мочевой пузырь).</p>
+  <div class="figure"><img src="img/compare_scatter.png" alt="log2 fold change bulk против single-cell" style="max-width:560px"></div>
+  <table>
+    <tr><th>Показатель</th><th class="num">значение</th></tr>
+    <tr><td>значимых генов в bulk (padj &lt; 0,05)</td><td class="num">1 304</td></tr>
+    <tr><td>значимых генов в single-cell pseudobulk</td><td class="num">99</td></tr>
+    <tr><td>значимы в обоих</td><td class="num">12 (в одну сторону меняется 1)</td></tr>
+    <tr><td>общих генов в двух таблицах</td><td class="num">14 159</td></tr>
+    <tr><td>Spearman ρ между log2 fold change</td><td class="num">−0,20</td></tr>
+  </table>
+  <h3>Где оказываются известные наборы генов TLS</h3>
+  <table>
+    <tr><th>Набор</th><th class="num">генов</th><th class="num">bulk: значимо выше в TLS-rich</th><th class="num">bulk: медиана log2FC</th><th class="num">single-cell: медиана log2FC (опухоль vs цистит)</th></tr>
+    <tr><td>GC B cells</td><td class="num">2</td><td class="num">1</td><td class="num">2,34</td><td class="num">−1,18</td></tr>
+    <tr><td>Follicular dendritic cells</td><td class="num">2</td><td class="num">1</td><td class="num">3,53</td><td class="num">−1,86</td></tr>
+    <tr><td>Mature dendritic cells</td><td class="num">2</td><td class="num">0</td><td class="num">0,34</td><td class="num">−0,05</td></tr>
+    <tr><td>T follicular helper cells</td><td class="num">8</td><td class="num">3</td><td class="num">1,27</td><td class="num">−0,47</td></tr>
+    <tr><td>Plasma cells</td><td class="num">3</td><td class="num">1</td><td class="num">1,05</td><td class="num">−0,82</td></tr>
+    <tr><td>High endothelial venules</td><td class="num">2</td><td class="num">2</td><td class="num">2,71</td><td class="num">0,41</td></tr>
+    <tr><td>TLS_Chem (<a href="https://doi.org/10.1016/j.ajpath.2011.03.007">Coppola 2011</a>)</td><td class="num">12</td><td class="num">5</td><td class="num">1,29</td><td class="num">0,41</td></tr>
+    <tr><td>TLS_UC (<a href="https://doi.org/10.1038/s41591-020-1086-y">Groeneveld 2021</a>)</td><td class="num">4</td><td class="num">3</td><td class="num">2,81</td><td class="num">−1,62</td></tr>
+    <tr><td>TLS_SKCM (<a href="https://doi.org/10.1038/s41586-019-1914-8">Cabrita 2020</a>)</td><td class="num">9</td><td class="num">2</td><td class="num">0,40</td><td class="num">−0,64</td></tr>
+  </table>
+  <div class="question" data-q="11" data-type="open">
+    <div class="qtitle">В11 (открытый, 5–7 предложений). Совпадают ли два списка генов? Назовите три причины, по которым они могут различаться, даже если биология TLS в обоих датасетах одна и та же
+    (для одной из причин используйте таблицу наборов генов). Что, по всем графикам домашки, можно сказать про клетки TLS в опухолях мочевого пузыря по сравнению с циститом, и насколько сильны эти доказательства?</div>
+    <textarea data-q="11" placeholder="Списки … Причины: 1) … 2) … 3) … Вывод: …"></textarea>
+  </div>
+</section>
+
+<!-- ============================================================ 13 -->
+<section class="slide" data-title="Сдать">
+  <h2>Сдать работу</h2>
+  <p>Впишите фамилию и имя, проверьте, что ответили на все вопросы, и скачайте файл. Отправьте его в Telegram
+  <a href="https://t.me/nadjalukashevich">@nadjalukashevich</a> до 6 декабря, 23:59 по Москве.</p>
+  <p><label>Фамилия и имя<br><input type="text" id="student" autocomplete="name"></label></p>
+  <div id="missing"></div>
+  <p><button class="btn primary" id="download">Скачать ответы (.txt)</button>
+     <button class="btn" id="reset">Стереть все ответы в этом браузере</button></p>
+  <p class="note">Ответы хранятся только в этом браузере (localStorage), на сервер ничего не отправляется.
+  Код, которым построены графики, лежит в репозитории
+  <a href="https://github.com/onion-42/biotech-single-cell-hw">github.com/onion-42/biotech-single-cell-hw</a> (папка <code>build/</code>) — читать его для домашки не нужно.</p>
+</section>
+
+</main>
+
+<nav class="pager">
+  <button id="prev" aria-label="Предыдущий слайд">← Назад</button>
+  <div class="dots" id="dots"></div>
+  <button id="next" class="primary" aria-label="Следующий слайд">Дальше →</button>
+</nav>
+
+<script>
+(() => {
+  const STORE = "tls-hw-v2";
+  const slides = [...document.querySelectorAll(".slide")];
+  const questions = [...document.querySelectorAll(".question")];
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch { state = {}; }
+  const save = () => { localStorage.setItem(STORE, JSON.stringify(state)); refreshProgress(); };
+
+  // ---- slider / toggle viewers: one image per parameter value
+  document.querySelectorAll(".viewer").forEach(v => {
+    const srcs = v.dataset.srcs.split("|"), labels = v.dataset.labels.split("|");
+    const notes = (v.dataset.notes || "").split("|");
+    const controls = document.createElement("div"); controls.className = "controls";
+    const name = document.createElement("span"); name.className = "label"; name.textContent = v.dataset.label + ":";
+    const note = document.createElement("span"); note.className = "variant-note";
+    const fig = document.createElement("div"); fig.className = "figure";
+    const img = document.createElement("img"); fig.append(img);
+    srcs.forEach(s => { const pre = new Image(); pre.src = s; });  // preload: switching is instant
+    let set;
+    if (v.dataset.kind === "range") {
+      const range = Object.assign(document.createElement("input"), { type: "range", min: 0, max: srcs.length - 1, step: 1 });
+      const out = document.createElement("output");
+      range.setAttribute("aria-label", v.dataset.label);
+      set = i => { range.value = i; out.textContent = labels[i]; img.src = srcs[i]; img.alt = `${v.dataset.label} = ${labels[i]}`; note.textContent = notes[i] || ""; };
+      range.addEventListener("input", () => set(+range.value));
+      controls.append(name, range, out);
+    } else {
+      const seg = document.createElement("div"); seg.className = "seg";
+      const buttons = labels.map((l, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = l; b.onclick = () => set(i); return b; });
+      set = i => { buttons.forEach((b, j) => b.setAttribute("aria-pressed", j === i)); img.src = srcs[i]; img.alt = labels[i]; note.textContent = notes[i] || ""; };
+      seg.append(...buttons); controls.append(name, seg);
+    }
+    controls.append(note);
+    v.append(controls, fig);
+    set(+(v.dataset.start || 0));
+  });
+
+  // ---- answers: restore and autosave
+  questions.forEach(q => {
+    const id = "q" + q.dataset.q;
+    if (q.dataset.type === "mc") {
+      q.querySelectorAll("input[type=radio]").forEach(r => {
+        r.checked = state[id] === r.value;
+        r.addEventListener("change", () => { state[id] = r.value; save(); });
+      });
+    } else {
+      const t = q.querySelector("textarea");
+      t.value = state[id] || "";
+      t.addEventListener("input", () => { state[id] = t.value; save(); });
+    }
+  });
+  ["student"].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = state[id] || "";
+    el.addEventListener("input", () => { state[id] = el.value; save(); });
+  });
+  const isAnswered = q => (state["q" + q.dataset.q] || "").trim() !== "";
+
+  // ---- navigation
+  const dots = document.getElementById("dots");
+  slides.forEach((s, i) => {
+    const b = document.createElement("button"); b.title = `${i + 1}. ${s.dataset.title}`; b.setAttribute("aria-label", b.title);
+    b.onclick = () => show(i); dots.append(b);
+  });
+  document.getElementById("total").textContent = slides.length;
+  let current = 0;
+  function show(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, j) => s.hidden = j !== current);
+    document.getElementById("pos").textContent = current + 1;
+    document.getElementById("prev").disabled = current === 0;
+    document.getElementById("next").disabled = current === slides.length - 1;
+    history.replaceState(null, "", "#" + (current + 1));
+    window.scrollTo(0, 0);
+    refreshProgress();
+  }
+  function refreshProgress() {
+    document.getElementById("answered").textContent = questions.filter(isAnswered).length;
+    [...dots.children].forEach((b, i) => {
+      const qs = [...slides[i].querySelectorAll(".question")];
+      b.className = i === current ? "current" : (qs.length && qs.every(isAnswered) ? "done" : "");
+    });
+    const missing = questions.filter(q => !isAnswered(q)).map(q => "В" + q.dataset.q);
+    document.getElementById("missing").innerHTML = missing.length
+      ? `<p class="warnbox">Нет ответа: ${missing.join(", ")}. Файл можно скачать и так.</p>` : `<p>Ответы есть на все ${questions.length} вопросов.</p>`;
+  }
+  document.getElementById("prev").onclick = () => show(current - 1);
+  document.getElementById("next").onclick = () => show(current + 1);
+  document.addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (["TEXTAREA", "INPUT", "SELECT"].includes(document.activeElement.tagName)) return;
+    if (e.key === "ArrowRight") show(current + 1);
+    if (e.key === "ArrowLeft") show(current - 1);
+  });
+
+  // ---- download
+  document.getElementById("download").onclick = () => {
+    const lines = ["Домашка TLS (версия 2): ответы", `Студент: ${state.student || ""}`,
+                   `Скачано: ${new Date().toLocaleString("ru-RU")}`, ""];
+    questions.forEach(q => {
+      const id = "q" + q.dataset.q, answer = (state[id] || "").trim();
+      lines.push(q.querySelector(".qtitle").textContent.replace(/\s+/g, " ").trim());
+      if (q.dataset.type === "mc" && answer) {
+        const option = q.querySelector(`input[type=radio][value="${CSS.escape(answer)}"]`);
+        const text = option ? option.parentElement.textContent.replace(/\s+/g, " ").trim() : "";
+        lines.push(`Ответ: ${answer}) ${text}`);
+      } else {
+        lines.push("Ответ: " + (answer || "—"));
+      }
+      lines.push("");
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    const who = (state.student || "student").trim().replace(/[^\p{L}\p{N}]+/gu, "_");
+    a.href = URL.createObjectURL(blob); a.download = `tls_hw_${who}.txt`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  document.getElementById("reset").onclick = () => {
+    if (!confirm("Стереть все ответы в этом браузере? Это нельзя отменить.")) return;
+    localStorage.removeItem(STORE); location.reload();
+  };
+
+  // ---- open any figure at full size (small screens)
+  document.addEventListener("click", e => {
+    if (e.target.matches(".figure img")) window.open(e.target.src, "_blank", "noopener");
+  });
+
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>

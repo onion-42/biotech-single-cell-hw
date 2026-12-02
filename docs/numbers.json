@@ -1,0 +1,837 @@
+{
+ "qc_medians": {
+  "C1": {
+   "total_counts": 1272.0,
+   "n_genes_by_counts": 896.0,
+   "pct_counts_mt": 3.9000000953674316
+  },
+  "C2": {
+   "total_counts": 2531.5,
+   "n_genes_by_counts": 1604.5,
+   "pct_counts_mt": 1.399999976158142
+  },
+  "C3": {
+   "total_counts": 1276.5,
+   "n_genes_by_counts": 941.0,
+   "pct_counts_mt": 1.0
+  },
+  "T1": {
+   "total_counts": 1769.0,
+   "n_genes_by_counts": 1156.0,
+   "pct_counts_mt": 1.2999999523162842
+  },
+  "T2": {
+   "total_counts": 7706.5,
+   "n_genes_by_counts": 3839.5,
+   "pct_counts_mt": 2.4000000953674316
+  },
+  "T3": {
+   "total_counts": 2394.0,
+   "n_genes_by_counts": 1681.0,
+   "pct_counts_mt": 1.399999976158142
+  },
+  "T4": {
+   "total_counts": 1939.5,
+   "n_genes_by_counts": 1381.0,
+   "pct_counts_mt": 1.2999999523162842
+  },
+  "T5": {
+   "total_counts": 1972.0,
+   "n_genes_by_counts": 1364.0,
+   "pct_counts_mt": 1.100000023841858
+  }
+ },
+ "cells_per_sample": {
+  "C1": 3750,
+  "C2": 3750,
+  "C3": 3750,
+  "T1": 3750,
+  "T2": 3750,
+  "T3": 3750,
+  "T4": 3750,
+  "T5": 3750
+ },
+ "survivors_per_sample_thresholds": {
+  "3": {
+   "C1": 3045,
+   "C2": 2907,
+   "C3": 2700,
+   "T1": 2446,
+   "T2": 2965,
+   "T3": 3103,
+   "T4": 2719,
+   "T5": 2507
+  },
+  "5": {
+   "C1": 3417,
+   "C2": 3348,
+   "C3": 3236,
+   "T1": 2886,
+   "T2": 3459,
+   "T3": 3539,
+   "T4": 3251,
+   "T5": 2969
+  },
+  "8": {
+   "C1": 3575,
+   "C2": 3538,
+   "C3": 3449,
+   "T1": 3081,
+   "T2": 3614,
+   "T3": 3648,
+   "T4": 3468,
+   "T5": 3250
+  }
+ },
+ "survivors_pooled_thresholds": {
+  "3": {
+   "C1": 1493,
+   "C2": 2898,
+   "C3": 3081,
+   "T1": 2364,
+   "T2": 2084,
+   "T3": 3173,
+   "T4": 3279,
+   "T5": 2828
+  },
+  "5": {
+   "C1": 2524,
+   "C2": 3368,
+   "C3": 3417,
+   "T1": 2800,
+   "T2": 3091,
+   "T3": 3620,
+   "T4": 3465,
+   "T5": 3161
+  },
+  "8": {
+   "C1": 3344,
+   "C2": 3539,
+   "C3": 3492,
+   "T1": 2984,
+   "T2": 3467,
+   "T3": 3694,
+   "T4": 3532,
+   "T5": 3365
+  }
+ },
+ "doublets": {
+  "C1": 0,
+  "C2": 0,
+  "C3": 1,
+  "T1": 1,
+  "T2": 0,
+  "T3": 0,
+  "T4": 0,
+  "T5": 0
+ },
+ "cells_after_qc": 26103,
+ "pc1_vs_depth_spearman": {
+  "raw": 0.82,
+  "normalized": 0.39
+ },
+ "pca_variance_ratio": [
+  0.0926,
+  0.0742,
+  0.0352,
+  0.0322,
+  0.0224,
+  0.0189,
+  0.0131,
+  0.0121,
+  0.0117,
+  0.0098,
+  0.0078,
+  0.0068,
+  0.0065,
+  0.0055,
+  0.0054,
+  0.0051,
+  0.0046,
+  0.0044,
+  0.0042,
+  0.004,
+  0.0039,
+  0.0036,
+  0.0033,
+  0.0031,
+  0.003,
+  0.0029,
+  0.0027,
+  0.0026,
+  0.0025,
+  0.0024
+ ],
+ "mixing": {
+  "without_harmony": 0.632,
+  "with_harmony": 0.354,
+  "perfectly_mixed": 0.126
+ },
+ "n_clusters_by_npcs": {
+  "5": 21,
+  "10": 19,
+  "30": 20,
+  "20": 19
+ },
+ "n_clusters_by_resolution": {
+  "0.3": 11,
+  "0.8": 19,
+  "1.5": 29
+ },
+ "cluster_by_sample": {
+  "0": {
+   "C1": 433,
+   "C2": 426,
+   "C3": 389,
+   "T1": 545,
+   "T2": 100,
+   "T3": 735,
+   "T4": 1125,
+   "T5": 626
+  },
+  "1": {
+   "C1": 44,
+   "C2": 64,
+   "C3": 71,
+   "T1": 46,
+   "T2": 5,
+   "T3": 36,
+   "T4": 116,
+   "T5": 40
+  },
+  "2": {
+   "C1": 1626,
+   "C2": 225,
+   "C3": 653,
+   "T1": 594,
+   "T2": 48,
+   "T3": 101,
+   "T4": 434,
+   "T5": 527
+  },
+  "3": {
+   "C1": 38,
+   "C2": 34,
+   "C3": 27,
+   "T1": 110,
+   "T2": 3,
+   "T3": 3,
+   "T4": 35,
+   "T5": 14
+  },
+  "4": {
+   "C1": 181,
+   "C2": 13,
+   "C3": 30,
+   "T1": 39,
+   "T2": 1,
+   "T3": 19,
+   "T4": 100,
+   "T5": 71
+  },
+  "5": {
+   "C1": 315,
+   "C2": 747,
+   "C3": 518,
+   "T1": 237,
+   "T2": 107,
+   "T3": 126,
+   "T4": 362,
+   "T5": 371
+  },
+  "6": {
+   "C1": 183,
+   "C2": 229,
+   "C3": 322,
+   "T1": 81,
+   "T2": 6,
+   "T3": 0,
+   "T4": 33,
+   "T5": 112
+  },
+  "7": {
+   "C1": 32,
+   "C2": 143,
+   "C3": 124,
+   "T1": 44,
+   "T2": 57,
+   "T3": 20,
+   "T4": 62,
+   "T5": 114
+  },
+  "8": {
+   "C1": 76,
+   "C2": 216,
+   "C3": 275,
+   "T1": 153,
+   "T2": 182,
+   "T3": 110,
+   "T4": 207,
+   "T5": 209
+  },
+  "9": {
+   "C1": 101,
+   "C2": 150,
+   "C3": 155,
+   "T1": 189,
+   "T2": 70,
+   "T3": 125,
+   "T4": 285,
+   "T5": 272
+  },
+  "10": {
+   "C1": 68,
+   "C2": 104,
+   "C3": 88,
+   "T1": 131,
+   "T2": 47,
+   "T3": 223,
+   "T4": 162,
+   "T5": 120
+  },
+  "11": {
+   "C1": 32,
+   "C2": 22,
+   "C3": 10,
+   "T1": 52,
+   "T2": 4,
+   "T3": 37,
+   "T4": 106,
+   "T5": 28
+  },
+  "12": {
+   "C1": 72,
+   "C2": 10,
+   "C3": 22,
+   "T1": 4,
+   "T2": 0,
+   "T3": 0,
+   "T4": 4,
+   "T5": 7
+  },
+  "13": {
+   "C1": 97,
+   "C2": 175,
+   "C3": 92,
+   "T1": 151,
+   "T2": 37,
+   "T3": 89,
+   "T4": 88,
+   "T5": 113
+  },
+  "14": {
+   "C1": 20,
+   "C2": 293,
+   "C3": 102,
+   "T1": 156,
+   "T2": 24,
+   "T3": 31,
+   "T4": 53,
+   "T5": 46
+  },
+  "15": {
+   "C1": 17,
+   "C2": 95,
+   "C3": 75,
+   "T1": 229,
+   "T2": 1856,
+   "T3": 1028,
+   "T4": 6,
+   "T5": 88
+  },
+  "16": {
+   "C1": 51,
+   "C2": 267,
+   "C3": 148,
+   "T1": 23,
+   "T2": 315,
+   "T3": 269,
+   "T4": 31,
+   "T5": 85
+  },
+  "17": {
+   "C1": 9,
+   "C2": 69,
+   "C3": 57,
+   "T1": 71,
+   "T2": 575,
+   "T3": 565,
+   "T4": 5,
+   "T5": 51
+  },
+  "18": {
+   "C1": 22,
+   "C2": 66,
+   "C3": 77,
+   "T1": 30,
+   "T2": 22,
+   "T3": 22,
+   "T4": 37,
+   "T5": 75
+  }
+ },
+ "top_markers": {
+  "0": [
+   "IL7R",
+   "TRAC",
+   "EVL",
+   "TRBC2",
+   "ETS1"
+  ],
+  "1": [
+   "IL7R",
+   "TRAC",
+   "TRBC2",
+   "DCN",
+   "COL1A2"
+  ],
+  "2": [
+   "MS4A1",
+   "CD74",
+   "CD79A",
+   "CD37",
+   "IRF8"
+  ],
+  "3": [
+   "MZB1",
+   "JCHAIN",
+   "TXNDC5",
+   "TENT5C",
+   "POU2AF1"
+  ],
+  "4": [
+   "MS4A1",
+   "CD37",
+   "CD79A",
+   "TRBC2",
+   "CD74"
+  ],
+  "5": [
+   "COL1A2",
+   "DCN",
+   "COL1A1",
+   "COL6A2",
+   "LUM"
+  ],
+  "6": [
+   "TPM1",
+   "MYH11",
+   "CSRP1",
+   "MYL9",
+   "DES"
+  ],
+  "7": [
+   "NOTCH3",
+   "MCAM",
+   "COL18A1",
+   "MYL9",
+   "TNS1"
+  ],
+  "8": [
+   "PECAM1",
+   "EPAS1",
+   "EGFL7",
+   "AQP1",
+   "NPDC1"
+  ],
+  "9": [
+   "CCL5",
+   "AKNA",
+   "KLRK1",
+   "CD96",
+   "EVL"
+  ],
+  "10": [
+   "LYZ",
+   "SPI1",
+   "CD74",
+   "CST3",
+   "IFI30"
+  ],
+  "11": [
+   "IRF7",
+   "IRF8",
+   "MPEG1",
+   "CLEC4C",
+   "PTPRS"
+  ],
+  "12": [
+   "MYL9",
+   "TAGLN",
+   "CSRP1",
+   "MYH11",
+   "CD74"
+  ],
+  "13": [
+   "MS4A6A",
+   "STAB1",
+   "CD163",
+   "C1QA",
+   "CTSB"
+  ],
+  "14": [
+   "CSF3R",
+   "S100A8",
+   "S100A9",
+   "SRGN",
+   "SPI1"
+  ],
+  "15": [
+   "TACSTD2",
+   "FXYD3",
+   "SPINK1",
+   "KRT8",
+   "ADIRF"
+  ],
+  "16": [
+   "TRIM29",
+   "ITGB4",
+   "KRT19",
+   "TACSTD2",
+   "KRT17"
+  ],
+  "17": [
+   "KRT7",
+   "DHRS2",
+   "FXYD3",
+   "ELF3",
+   "ADIRF"
+  ],
+  "18": [
+   "KIT",
+   "CPA3",
+   "HDC",
+   "MS4A2",
+   "IL1RL1"
+  ]
+ },
+ "score_means": {
+  "C1": {
+   "score: GC B cells": 0.5811,
+   "score: Follicular dendritic cells": 0.3484,
+   "score: Mature dendritic cells": 0.2713,
+   "score: T follicular helper cells": 0.0836,
+   "score: Plasma cells": -0.0592,
+   "score: High endothelial venules": 0.0398,
+   "condition": "cystitis"
+  },
+  "C2": {
+   "score: GC B cells": -0.1948,
+   "score: Follicular dendritic cells": -0.0751,
+   "score: Mature dendritic cells": -0.0843,
+   "score: T follicular helper cells": -0.0208,
+   "score: Plasma cells": 0.0114,
+   "score: High endothelial venules": -0.0137,
+   "condition": "cystitis"
+  },
+  "C3": {
+   "score: GC B cells": 0.1498,
+   "score: Follicular dendritic cells": -0.0059,
+   "score: Mature dendritic cells": -0.039,
+   "score: T follicular helper cells": -0.0032,
+   "score: Plasma cells": 0.0166,
+   "score: High endothelial venules": -0.0101,
+   "condition": "cystitis"
+  },
+  "T1": {
+   "score: GC B cells": 0.0809,
+   "score: Follicular dendritic cells": 0.0563,
+   "score: Mature dendritic cells": 0.0236,
+   "score: T follicular helper cells": 0.0458,
+   "score: Plasma cells": 0.0186,
+   "score: High endothelial venules": 0.035,
+   "condition": "tumor"
+  },
+  "T2": {
+   "score: GC B cells": -0.4722,
+   "score: Follicular dendritic cells": -0.1927,
+   "score: Mature dendritic cells": -0.1977,
+   "score: T follicular helper cells": -0.1377,
+   "score: Plasma cells": 0.1611,
+   "score: High endothelial venules": -0.1423,
+   "condition": "tumor"
+  },
+  "T3": {
+   "score: GC B cells": -0.4235,
+   "score: Follicular dendritic cells": -0.1167,
+   "score: Mature dendritic cells": -0.0679,
+   "score: T follicular helper cells": -0.0684,
+   "score: Plasma cells": 0.0021,
+   "score: High endothelial venules": -0.0597,
+   "condition": "tumor"
+  },
+  "T4": {
+   "score: GC B cells": -0.0997,
+   "score: Follicular dendritic cells": -0.0188,
+   "score: Mature dendritic cells": 0.0815,
+   "score: T follicular helper cells": 0.0734,
+   "score: Plasma cells": -0.286,
+   "score: High endothelial venules": 0.2065,
+   "condition": "tumor"
+  },
+  "T5": {
+   "score: GC B cells": -0.0308,
+   "score: Follicular dendritic cells": 0.0354,
+   "score: Mature dendritic cells": 0.067,
+   "score: T follicular helper cells": 0.0504,
+   "score: Plasma cells": -0.1694,
+   "score: High endothelial venules": -0.031,
+   "condition": "tumor"
+  }
+ },
+ "de": {
+  "pseudobulk_samples": 8,
+  "naive_cells": 26103,
+  "pseudobulk_significant": 99,
+  "naive_significant": 11920,
+  "pseudobulk_top10": {
+   "MYOC": {
+    "log2FoldChange": -5.243,
+    "padj": 0.0
+   },
+   "CSRP1": {
+    "log2FoldChange": -2.0069,
+    "padj": 0.0
+   },
+   "NNAT": {
+    "log2FoldChange": -4.7275,
+    "padj": 0.0
+   },
+   "WNT11": {
+    "log2FoldChange": -3.2617,
+    "padj": 0.0
+   },
+   "TACR2": {
+    "log2FoldChange": -3.6589,
+    "padj": 0.0
+   },
+   "CHST9": {
+    "log2FoldChange": -4.5451,
+    "padj": 0.0
+   },
+   "CLEC3A": {
+    "log2FoldChange": -5.3257,
+    "padj": 0.0
+   },
+   "OMD": {
+    "log2FoldChange": -5.0282,
+    "padj": 0.0
+   },
+   "PDK4": {
+    "log2FoldChange": -3.3373,
+    "padj": 0.0
+   },
+   "ZHX3": {
+    "log2FoldChange": -1.4761,
+    "padj": 0.0
+   }
+  }
+ },
+ "bulk_meta": {
+  "SRR30415304": {
+   "title": "PK17-62",
+   "tls": "poor",
+   "pct_pseudoaligned": 30.9
+  },
+  "SRR30415307": {
+   "title": "PK17-52",
+   "tls": "poor",
+   "pct_pseudoaligned": 31.0
+  },
+  "SRR30415303": {
+   "title": "PK10-51",
+   "tls": "poor",
+   "pct_pseudoaligned": 29.0
+  },
+  "SRR30415296": {
+   "title": "PK19-12",
+   "tls": "rich",
+   "pct_pseudoaligned": 33.8
+  },
+  "SRR30415299": {
+   "title": "PK18-78",
+   "tls": "rich",
+   "pct_pseudoaligned": 29.7
+  },
+  "SRR30415302": {
+   "title": "PK10-49",
+   "tls": "poor",
+   "pct_pseudoaligned": 26.5
+  },
+  "SRR30415305": {
+   "title": "PK17-16",
+   "tls": "poor",
+   "pct_pseudoaligned": 30.4
+  },
+  "SRR30415306": {
+   "title": "PK17-21",
+   "tls": "poor",
+   "pct_pseudoaligned": 33.9
+  },
+  "SRR30415297": {
+   "title": "PK19-11",
+   "tls": "rich",
+   "pct_pseudoaligned": 32.6
+  },
+  "SRR30415298": {
+   "title": "PK18-61",
+   "tls": "rich",
+   "pct_pseudoaligned": 31.0
+  },
+  "SRR30415300": {
+   "title": "PK18-11",
+   "tls": "rich",
+   "pct_pseudoaligned": 28.8
+  },
+  "SRR30415301": {
+   "title": "PK18-25",
+   "tls": "rich",
+   "pct_pseudoaligned": 32.4
+  }
+ },
+ "bulk": {
+  "up_in_rich": 741,
+  "down_in_rich": 563,
+  "top_up": {
+   "MS4A1": {
+    "baseMean": 167.435,
+    "log2FoldChange": 4.708,
+    "padj": 0.0
+   },
+   "CR2": {
+    "baseMean": 86.712,
+    "log2FoldChange": 3.526,
+    "padj": 0.0
+   },
+   "BCL2": {
+    "baseMean": 366.425,
+    "log2FoldChange": 1.274,
+    "padj": 0.0
+   },
+   "PRKCB": {
+    "baseMean": 158.761,
+    "log2FoldChange": 1.968,
+    "padj": 0.0
+   },
+   "CCL19": {
+    "baseMean": 101.42,
+    "log2FoldChange": 3.236,
+    "padj": 0.0
+   },
+   "AFF3": {
+    "baseMean": 142.972,
+    "log2FoldChange": 1.599,
+    "padj": 0.0
+   },
+   "LINC00861": {
+    "baseMean": 221.865,
+    "log2FoldChange": 2.537,
+    "padj": 0.0
+   },
+   "PAX5": {
+    "baseMean": 61.184,
+    "log2FoldChange": 2.985,
+    "padj": 0.0
+   },
+   "CD79A": {
+    "baseMean": 104.702,
+    "log2FoldChange": 3.908,
+    "padj": 0.0
+   },
+   "ABCA6": {
+    "baseMean": 516.892,
+    "log2FoldChange": 1.167,
+    "padj": 0.0
+   },
+   "SLC9A9": {
+    "baseMean": 73.775,
+    "log2FoldChange": 1.877,
+    "padj": 0.0
+   },
+   "GIMAP8": {
+    "baseMean": 58.648,
+    "log2FoldChange": 1.702,
+    "padj": 0.0
+   },
+   "FLT3": {
+    "baseMean": 21.108,
+    "log2FoldChange": 2.822,
+    "padj": 0.0
+   },
+   "TRAF3IP3": {
+    "baseMean": 205.546,
+    "log2FoldChange": 1.509,
+    "padj": 0.0
+   },
+   "FAM30A": {
+    "baseMean": 64.948,
+    "log2FoldChange": 2.87,
+    "padj": 0.0
+   }
+  }
+ },
+ "comparison": {
+  "sig_bulk": 1304,
+  "sig_sc": 99,
+  "overlap": 12,
+  "overlap_same_direction": 1,
+  "common_genes": 14159,
+  "spearman_log2fc": -0.198
+ },
+ "reference_sets": {
+  "GC B cells": {
+   "genes": 2,
+   "bulk_up_significant": 1,
+   "bulk_median_log2fc": 2.34,
+   "sc_median_log2fc": -1.18
+  },
+  "Follicular dendritic cells": {
+   "genes": 2,
+   "bulk_up_significant": 1,
+   "bulk_median_log2fc": 3.53,
+   "sc_median_log2fc": -1.86
+  },
+  "Mature dendritic cells": {
+   "genes": 2,
+   "bulk_up_significant": 0,
+   "bulk_median_log2fc": 0.34,
+   "sc_median_log2fc": -0.05
+  },
+  "T follicular helper cells": {
+   "genes": 8,
+   "bulk_up_significant": 3,
+   "bulk_median_log2fc": 1.27,
+   "sc_median_log2fc": -0.47
+  },
+  "Plasma cells": {
+   "genes": 3,
+   "bulk_up_significant": 1,
+   "bulk_median_log2fc": 1.05,
+   "sc_median_log2fc": -0.82
+  },
+  "High endothelial venules": {
+   "genes": 2,
+   "bulk_up_significant": 2,
+   "bulk_median_log2fc": 2.71,
+   "sc_median_log2fc": 0.41
+  },
+  "TLS_Chem": {
+   "genes": 12,
+   "bulk_up_significant": 5,
+   "bulk_median_log2fc": 1.29,
+   "sc_median_log2fc": 0.41
+  },
+  "TLS_UC": {
+   "genes": 4,
+   "bulk_up_significant": 3,
+   "bulk_median_log2fc": 2.81,
+   "sc_median_log2fc": -1.62
+  },
+  "TLS_SKCM": {
+   "genes": 9,
+   "bulk_up_significant": 2,
+   "bulk_median_log2fc": 0.4,
+   "sc_median_log2fc": -0.64
+  }
+ }
+}
